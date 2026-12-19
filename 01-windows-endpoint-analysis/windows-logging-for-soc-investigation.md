@@ -52,9 +52,17 @@ The Security log contained **14 failed Type 3 logon events** from the same sourc
 The screenshots show individual records, not the complete set of 14 events. The total count and account distribution came from the wider filtering and review performed in the lab.
 
 - **Figure 1 — Failed logon for `thmadmin`:** Event ID `4625`, Logon Type `3`, recorded at 10:53:26 PM. The failure status indicates an unknown user name or bad password.
+
+![Figure 1 — Failed Type 3 logon for thmadmin](images/01-failed-logons.png)
 - **Figure 2 — Successful network logon:** Event ID `4624`, Logon Type `3`, for `Administrator`, recorded at 10:53:30 PM. Its Logon ID is `0x18374CD`.
+
+![Figure 2 — Successful Type 3 Administrator logon](images/02-failed-logons.png)
 - **Figure 3 — Successful network logon:** Event ID `4624`, Logon Type `3`, for `Administrator`, recorded at 10:53:40 PM. This is a separate successful network logon record.
+
+![Figure 3 — Successful Type 3 Administrator logon](images/03-successful-network-logon.png)
 - **Figure 4 — Successful Remote Desktop logon:** Event ID `4624`, Logon Type `10`, for `Administrator`, recorded at 10:53:41 PM. Its Logon ID is `0x183C36D`.
+
+![Figure 4 — Successful Type 10 Remote Desktop logon](images/04-rdp-logon-type10.png)
 
 The failed event in Figure 1 and the successful event in Figure 2 are separate records. Figure 3 shows a later successful network logon. The displayed timestamps do not prove that either successful logon resulted from the preceding failures. The Type 3 and Type 10 events also have different Logon IDs and must not be treated as the same logon session.
 
@@ -73,9 +81,17 @@ The same Subject Logon ID appeared in three Event ID `4732` records:
 | 10:55:24 PM | `4732` | Remote Desktop Users |
 
 - **Figure 5 — Event 4720:** Creation of `svc_sysrestore`.
+
+![Figure 5 — Event 4720 local account creation](images/05-account-changes-4720.png)
 - **Figure 6 — Event 4732:** Addition to the local Users group.
+
+![Figure 6 — Event 4732 addition to Users](images/06-account-changes-4732.png)
 - **Figure 7 — Event 4732:** Addition to Backup Operators.
+
+![Figure 7 — Event 4732 addition to Backup Operators](images/07-account-changes-4732.png)
 - **Figure 8 — Event 4732:** Addition to Remote Desktop Users.
+
+![Figure 8 — Event 4732 addition to Remote Desktop Users](images/08-account-changes-4732.png)
 
 The matching Subject Logon ID provides evidence that these account-management events were performed in the context of the same logon session represented by the Type 10 event. It does not identify the human operator or establish whether the actions were authorised. The account's later use was not established in the reviewed Security records.
 
@@ -92,7 +108,11 @@ At **16:07:38 UTC on 18 May 2025**, Event ID `15` recorded creation of the `Zone
 At **16:08:43 UTC**, Event ID `1` recorded `ckjg.exe` starting under the `sarah.miller` account. The parent process was `explorer.exe` (PID `4228`), and the process ran at Medium integrity. The event also contained MD5 and SHA-256 hash values. Those hashes were not independently checked against a reputation service or malware-analysis result.
 
 - **Figure 9 — Sysmon Event 1:** Process creation for `ckjg.exe`, including its image path, user, parent process, and available hash fields.
+
+![Figure 9 — Sysmon process creation for ckjg.exe](images/09-sysmon-process.png)
 - **Figure 12 — Sysmon Event 15:** `Zone.Identifier` stream creation, including `ZoneId=3` and the recorded HostUrl.
+
+![Figure 12 — Sysmon Zone.Identifier stream](images/12-sysmon-download-zone-identifier.png)
 
 ### 4. Sysmon: Startup-folder file creation
 
@@ -102,6 +122,8 @@ At **16:08:46 UTC**, Event ID `11` recorded `ckjg.exe` creating:
 
 - **Figure 13 — Sysmon Event 11:** Creation of `DeleteApp.url` in the user's Startup folder.
 
+![Figure 13 — Startup-folder file creation](images/13-sysmon-startup-file-created.png)
+
 A file placed in a Startup folder may be intended to run or open during a later logon, depending on its contents and file type. However, the `.url` file's contents were not available for review, and no event demonstrating that it was subsequently opened or executed was identified. The evidence therefore supports Startup-folder placement, not confirmed persistence or execution.
 
 ### 5. Sysmon: DNS and network activity
@@ -110,6 +132,8 @@ The same `ckjg.exe` process (PID `1460`) generated three DNS queries for `.click
 
 - **Figure 10 — Sysmon Event 22:** A successful DNS query associated with `ckjg.exe`. The destination address is defanged in this report.
 
+![Figure 10 — Sysmon DNS query](images/10-sysmon-dns-query.png)
+
 At **16:08:58 UTC**, `ckjg.exe` started `WMIC.exe` with the command:
 
 `wmic computersystem get domain`
@@ -117,6 +141,8 @@ At **16:08:58 UTC**, `ckjg.exe` started `WMIC.exe` with the command:
 At **16:09:01 UTC**, Sysmon Event ID `3` recorded an outbound TCP connection from the same process to destination port `7777`. The network event's destination IP is obscured in the screenshot; the DNS result above provides a related address in the reviewed dataset, but the evidence available here is not sufficient to claim that the network event independently confirms the destination IP.
 
 - **Figure 11 — Sysmon Event 3:** Network connection associated with `ckjg.exe` to destination port `7777`.
+
+![Figure 11 — Sysmon outbound network connection](images/11-sysmon-network.png)
 
 The sequence of DNS activity, a domain-discovery command, and an outbound connection is suspicious and merits investigation. A connection to an uncommon port is not proof of command and control. No packet capture, application protocol, transferred content, or server-side evidence was available to confirm the connection's purpose.
 
