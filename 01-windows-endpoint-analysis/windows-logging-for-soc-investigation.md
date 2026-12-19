@@ -54,9 +54,9 @@ The screenshots show individual records, not the complete set of 14 events. The 
 - **Figure 1 — Failed logon for `thmadmin`:** Event ID `4625`, Logon Type `3`, recorded at 10:53:26 PM. The failure status indicates an unknown user name or bad password.
 
 ![Figure 1 — Failed Type 3 logon for thmadmin](images/01-failed-logons.png)
-- **Figure 2 — Successful network logon:** Event ID `4624`, Logon Type `3`, for `Administrator`, recorded at 10:53:30 PM. Its Logon ID is `0x18374CD`.
+- **Figure 2 — Failed network logon:** Event ID `4625`, Logon Type `3`, for `Administrator`, recorded at 10:53:30 PM.
 
-![Figure 2 — Successful Type 3 Administrator logon](images/02-failed-logons.png)
+![Figure 2 — Failed Type 3 Administrator logon](images/02-failed-logons.png)
 - **Figure 3 — Successful network logon:** Event ID `4624`, Logon Type `3`, for `Administrator`, recorded at 10:53:40 PM. This is a separate successful network logon record.
 
 ![Figure 3 — Successful Type 3 Administrator logon](images/03-successful-network-logon.png)
@@ -64,7 +64,7 @@ The screenshots show individual records, not the complete set of 14 events. The 
 
 ![Figure 4 — Successful Type 10 Remote Desktop logon](images/04-rdp-logon-type10.png)
 
-The failed event in Figure 1 and the successful event in Figure 2 are separate records. Figure 3 shows a later successful network logon. The displayed timestamps do not prove that either successful logon resulted from the preceding failures. The Type 3 and Type 10 events also have different Logon IDs and must not be treated as the same logon session.
+Figures 1 and 2 show separate failed Type 3 logon records. Figure 3 shows a later successful network logon. The displayed timestamps do not prove that either successful logon resulted from the preceding failures. The Type 3 and Type 10 events also have different Logon IDs and must not be treated as the same logon session.
 
 Logon Type `3` represents a network logon and does not, by itself, prove that the connection used RDP. The Type `10` event is the record that identifies a RemoteInteractive logon.
 
@@ -184,7 +184,7 @@ A screenshot containing a flag-related history line is intentionally not embedde
 | 10:41:13–10:41:15 PM | Successful Type 3 Administrator logons from Source B | Network logons; protocol and purpose not established. |
 | 10:41:17 PM | Successful Type 10 Administrator logon from Source B, Logon ID `0x1803AF2` | RemoteInteractive logon. No related account-management activity was identified in the reviewed records. |
 | 10:53:26–10:53:30 PM | 14 failed Type 3 logons from Source A, workstation `b1465f`, targeting five accounts | Short burst of authentication failures. |
-| 10:53:30 PM | Failed Type 3 Administrator logon and successful Type 3 Administrator logon are both displayed at this second | The displayed timestamp precision does not establish event ordering or causality. The successful Type 3 event has Logon ID `0x18374CD`. |
+| 10:53:30 PM | Failed Type 3 Administrator logon from Source A | Event ID `4625`; this is one of the failed attempts in the burst. |
 | 10:53:40 PM | Successful Type 3 Administrator logon from Source A | Successful network logon; not proof of RDP. |
 | 10:53:41 PM | Successful Type 10 Administrator logon from Source A, Logon ID `0x183C36D` | RemoteInteractive logon. |
 | 10:54:58 PM | Event `4720`: `svc_sysrestore` created | Subject Logon ID matches the Type 10 session above. |
@@ -322,7 +322,7 @@ Do not disable accounts, block destinations, or reset passwords solely on the ba
 - The 14 failed logons summarised here refer only to Source A and the reviewed time window.
 - Passwords are not visible in these events. The failed attempts do not prove password spraying, and the successful logons do not reveal how credentials were obtained.
 - Type 3 indicates a network logon, not a specific protocol such as RDP.
-- The failed and successful Administrator events displayed at 10:53:30 PM have only second-level timestamp precision in the screenshot. Their exact order and causal relationship cannot be established from that display.
+- The failed Administrator logon shown at 10:53:30 PM is Event ID `4625`. The later successful Type 3 Administrator logon is a separate Event ID `4624` recorded at 10:53:40 PM.
 - A Logon ID links events to a logon session; it does not identify the human operator.
 - The account's authorisation and subsequent use were not established.
 - The time-zone basis of the Event Viewer timestamps was not independently verified.
@@ -363,7 +363,7 @@ Images are stored in [`images/`](images/).
 | Figure | File | Evidence |
 |---|---|---|
 | 1 | `01-failed-logons.png` | Failed Type 3 logon for `thmadmin` |
-| 2 | `02-failed-logons.png` | Successful Type 3 Administrator logon (Logon ID `0x18374CD`) |
+| 2 | `02-failed-logons.png` | Failed Type 3 Administrator logon (Event ID `4625`) |
 | 3 | `03-successful-network-logon.png` | Successful Type 3 Administrator logon |
 | 4 | `04-rdp-logon-type10.png` | Successful Type 10 Administrator logon |
 | 5 | `05-account-changes-4720.png` | Local account creation |
