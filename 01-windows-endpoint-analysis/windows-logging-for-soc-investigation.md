@@ -6,7 +6,7 @@
 
 ## Executive Summary
 
-This investigation reviewed Windows Security events, Sysmon telemetry, and PowerShell console history from the lab environment. The Security log contained a short burst of failed network logons against multiple accounts, followed by successful Administrator logons and a separate Remote Desktop logon. The same Remote Desktop logon ID was associated with the creation of a local account named `svc_sysrestore` and its addition to three local groups, including Backup Operators and Remote Desktop Users.
+This investigation reviewed Windows Security events, Sysmon telemetry, and PowerShell console history from the lab environment. The Security log contained a short burst of failed network logons against multiple accounts, a successful Type 3 Administrator logon record displaying the same timestamp as the final failed attempt, and a separate Remote Desktop logon. The Remote Desktop logon ID was associated with the creation of a local account named `svc_sysrestore` and its addition to three local groups, including Backup Operators and Remote Desktop Users.
 
 A separate Sysmon dataset recorded a browser-associated file stream for `ckjg.exe`, execution of that file by `explorer.exe`, creation of a `.url` file in the user's Startup folder, DNS queries, a WMIC domain query, and an outbound connection to port `7777`. These events are suspicious when considered together, but the available evidence does not establish the file's true purpose, successful persistence, command-and-control activity, or compromise.
 
@@ -57,14 +57,14 @@ The screenshots show individual records, not the complete set of 14 events. The 
 - **Figure 2 — Failed network logon:** Event ID `4625`, Logon Type `3`, for `Administrator`, recorded at 10:53:30 PM.
 
 ![Figure 2 — Failed Type 3 Administrator logon](images/02-failed-logons.png)
-- **Figure 3 — Successful network logon:** Event ID `4624`, Logon Type `3`, for `Administrator`, recorded at 10:53:40 PM. This is a separate successful network logon record.
+- **Figure 3 — Successful network logon:** Event ID `4624`, Logon Type `3`, for `Administrator`, displaying 10:53:30 PM in Event Viewer. This is a separate successful network logon record.
 
 ![Figure 3 — Successful Type 3 Administrator logon](images/03-successful-network-logon.png)
 - **Figure 4 — Successful Remote Desktop logon:** Event ID `4624`, Logon Type `10`, for `Administrator`, recorded at 10:53:41 PM. Its Logon ID is `0x183C36D`.
 
 ![Figure 4 — Successful Type 10 Remote Desktop logon](images/04-rdp-logon-type10.png)
 
-Figures 1 and 2 show separate failed Type 3 logon records. Figure 3 shows a later successful network logon. The displayed timestamps do not prove that either successful logon resulted from the preceding failures. The Type 3 and Type 10 events also have different Logon IDs and must not be treated as the same logon session.
+Figures 1 and 2 show separate failed Type 3 logon records. Figure 3 shows a successful Type 3 network logon with the same displayed timestamp as the final failed attempt in Figure 2 (10:53:30 PM). The available screenshot does not establish the order of those two records or prove a causal relationship. The Type 3 and Type 10 events also have different Logon IDs and must not be treated as the same logon session.
 
 Logon Type `3` represents a network logon and does not, by itself, prove that the connection used RDP. The Type `10` event is the record that identifies a RemoteInteractive logon.
 
@@ -185,7 +185,7 @@ A screenshot containing a flag-related history line is intentionally not embedde
 | 10:41:17 PM | Successful Type 10 Administrator logon from Source B, Logon ID `0x1803AF2` | RemoteInteractive logon. No related account-management activity was identified in the reviewed records. |
 | 10:53:26–10:53:30 PM | 14 failed Type 3 logons from Source A, workstation `b1465f`, targeting five accounts | Short burst of authentication failures. |
 | 10:53:30 PM | Failed Type 3 Administrator logon from Source A | Event ID `4625`; this is one of the failed attempts in the burst. |
-| 10:53:40 PM | Successful Type 3 Administrator logon from Source A | Successful network logon; not proof of RDP. |
+| 10:53:30 PM | Successful Type 3 Administrator logon from Source A | Successful network logon; the screenshot displays the same timestamp as the final failed attempt, so event ordering cannot be established from the displayed time alone. |
 | 10:53:41 PM | Successful Type 10 Administrator logon from Source A, Logon ID `0x183C36D` | RemoteInteractive logon. |
 | 10:54:58 PM | Event `4720`: `svc_sysrestore` created | Subject Logon ID matches the Type 10 session above. |
 | 10:54:59 PM | Event `4732`: account added to Users | Same Subject Logon ID. |
@@ -214,7 +214,7 @@ The Sysmon sequence is internally associated with the same process context in th
 | Finding | Observed evidence | Interpretation and confidence |
 |---|---|---|
 | Authentication failures | 14 failed Type 3 logons from Source A against five accounts in approximately four seconds. | Consistent with password guessing or password spraying. The pattern alone cannot distinguish the technique or prove a successful compromise. **Medium confidence in the observed pattern; low confidence in attacker intent.** |
-| Administrator logons | Successful Type 3 Administrator logons followed by a Type 10 logon from Source A. | Shows successful network and RemoteInteractive logons. The timing is consistent with access following the failure burst, but the records do not prove causality or credential source. **Medium confidence in the sequence; low confidence in the explanation.** |
+| Administrator logons | A successful Type 3 Administrator logon record and a Type 10 logon from Source A were recorded in the same short period. | Shows successful network and RemoteInteractive logons. The timing is consistent with access following the failure burst, but the records do not prove causality or credential source. **Medium confidence in the sequence; low confidence in the explanation.** |
 | Earlier Remote Desktop session | A Type 10 Administrator logon from Source B with Logon ID `0x1803AF2`. | A RemoteInteractive logon was recorded, but no related activity was identified in the reviewed records. **High confidence in the event; low confidence in its purpose.** |
 | New local account and group changes | `svc_sysrestore` was created and added to Users, Backup Operators, and Remote Desktop Users. All four account-management events share Subject Logon ID `0x183C36D`. | Strong session-level association with the Type 10 logon. The sequence could support persistence or expanded access, but authorisation and later account use are unknown. **High confidence in the event correlation; low confidence in malicious intent.** |
 | File metadata and process execution | Event `15` recorded a Zone.Identifier stream with `ZoneId=3`; Event `1` recorded `ckjg.exe` running from Downloads under `sarah.miller`. | The records support Internet-zone metadata and subsequent execution. They do not prove malware, user awareness, or the file's delivery method. **Medium confidence.** |
@@ -322,7 +322,7 @@ Do not disable accounts, block destinations, or reset passwords solely on the ba
 - The 14 failed logons summarised here refer only to Source A and the reviewed time window.
 - Passwords are not visible in these events. The failed attempts do not prove password spraying, and the successful logons do not reveal how credentials were obtained.
 - Type 3 indicates a network logon, not a specific protocol such as RDP.
-- The failed Administrator logon shown at 10:53:30 PM is Event ID `4625`. The later successful Type 3 Administrator logon is a separate Event ID `4624` recorded at 10:53:40 PM.
+- The failed Administrator logon shown at 10:53:30 PM is Event ID `4625`. Figure 3 shows a separate successful Type 3 Event ID `4624` with the same displayed timestamp; the available screenshot does not establish which record occurred first.
 - A Logon ID links events to a logon session; it does not identify the human operator.
 - The account's authorisation and subsequent use were not established.
 - The time-zone basis of the Event Viewer timestamps was not independently verified.
