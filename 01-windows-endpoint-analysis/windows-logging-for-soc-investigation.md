@@ -101,9 +101,9 @@ The Sysmon dataset recorded a browser-associated file stream for:
 
 `C:\Users\sarah.miller\Downloads\ckjg.exe`
 
-At **16:07:38 UTC on 18 May 2025**, Event ID `15` recorded creation of the `Zone.Identifier` alternate data stream associated with that path. The event included `ZoneId=3` and a `HostUrl` value. This metadata is consistent with a file carrying Mark-of-the-Web information from an Internet zone.
+At **16:07:38 UTC on 18 May 2025**, Event ID `15` recorded creation of the `Zone.Identifier` alternate data stream associated with that path. The event's `Image` field identifies `chrome.exe` as the process associated with stream creation. It included `ZoneId=3` and recorded the HostUrl `hxxp://gettsveriff[.]com/bgj3/ckjg.exe` (defanged). This metadata is consistent with a file carrying Mark-of-the-Web information from an Internet zone.
 
-**Important interpretation:** Event ID `15` records creation of a named data stream; it is not, by itself, proof that the executable was downloaded successfully, is malicious, or was executed. The HostUrl is a recorded value and was not independently validated.
+**Important interpretation:** Event ID `15` records creation of a named data stream; it is not, by itself, proof that the executable was downloaded successfully, is malicious, or was executed. The HostUrl is an observed event value, not an independently validated download source or a verified reputation finding.
 
 At **16:08:43 UTC**, Event ID `1` recorded `ckjg.exe` starting under the `sarah.miller` account. The parent process was `explorer.exe` (PID `4228`), and the process ran at Medium integrity. The event also contained MD5 and SHA-256 hash values. Those hashes were not independently checked against a reputation service or malware-analysis result.
 
