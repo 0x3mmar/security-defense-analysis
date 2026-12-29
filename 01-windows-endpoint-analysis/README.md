@@ -17,6 +17,17 @@ A TryHackMe guided lab report covering:
 
 > **Important scope note:** The Security and Sysmon datasets have different dates and user contexts. The report treats them as separate scenarios and does not claim they are one incident. This was a guided training lab using sample data, not a production incident response.
 
+## Key investigation outcomes
+
+- Correlated a RemoteInteractive Administrator logon with subsequent local account creation and three local group additions using the shared **Logon ID**.
+- Examined a separate Sysmon process sequence involving executable launch, Startup-folder file creation, DNS activity, WMIC domain discovery, and an outbound TCP connection.
+- Distinguished confirmed event records from hypotheses; malware, successful persistence, and command-and-control activity were **not** claimed as proven.
+- Documented practical SOC follow-up actions and example Sentinel KQL detection logic. The proposed detections were not deployed or tested in a live environment.
+
+## Skills demonstrated
+
+Windows Event Log analysis · Sysmon investigation · Logon ID and ProcessGuid correlation · Authentication and account-management review · MITRE ATT&CK mapping · Detection logic development · Evidence handling and limitations.
+
 ## Investigation approach
 
 Reports in this section aim to:
