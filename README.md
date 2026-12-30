@@ -1,57 +1,53 @@
 # Security Defense & Analysis Portfolio
 
-A hands-on cybersecurity portfolio documenting practical learning and investigations in **Security Operations (SOC), security monitoring, incident response, threat detection, and detection engineering**.
+A hands-on cybersecurity portfolio documenting evidence-based investigations in **Security Operations (SOC)**, Windows endpoint telemetry, and SIEM analysis.
 
-> **Status:** Portfolio setup in progress. Projects and skills will be added only after the work has been completed and reviewed. This repository does not claim unverified experience or results.
+> **Status:** Active portfolio with **2 published investigations** (`01-windows-endpoint-analysis` and `02-siem-investigations`). All published reports distinguish observed log evidence from analyst interpretation and rely strictly on reviewed, sanitized artifacts.
 
-## Focus Areas
+## Published Investigations
 
-- Windows endpoint telemetry and log analysis
-- SIEM investigations and query writing
-- Incident response, scoping, and timeline reconstruction
-- Detection engineering (Sigma and SIEM rules)
-- Threat hunting and threat intelligence
-- Network traffic analysis and forensics
-- Memory forensics and malware behavior analysis
-- Incident documentation and reporting
+| Folder | Investigation | Dataset / Source | Focus |
+| :--- | :--- | :--- | :--- |
+| [`01-windows-endpoint-analysis`](01-windows-endpoint-analysis) | [`windows-logging-for-soc-investigation.md`](01-windows-endpoint-analysis/windows-logging-for-soc-investigation.md) | TryHackMe guided lab (separate Security & Sysmon datasets) | Windows Security logs, `Logon ID` correlation, Sysmon (`1`, `3`, `11`, `15`, `22`), PowerShell history |
+| [`02-siem-investigations`](02-siem-investigations) | [`botsv3-aws-s3-public-bucket-investigation.md`](02-siem-investigations/botsv3-aws-s3-public-bucket-investigation.md) | Splunk **BOTS v3** (`index=botsv3`) | AWS CloudTrail (`PutBucketAcl`), S3 access logs, `AllUsers` exposure, anonymous `REST.PUT.OBJECT` uploads |
 
-## Tools & Technologies
+*A reusable 13-section blank report template is also maintained in [`02-siem-investigations/siem-investigation-template.md`](02-siem-investigations/siem-investigation-template.md).*
 
-Tools relevant to this learning roadmap include Wazuh, Splunk, Sysmon, Wireshark, TheHive, Shuffle, Python, VirusTotal, and AbuseIPDB. Each project will specify exactly which tools were used.
+## Tools & Telemetry Used in Published Work
 
-## Repository Structure
+- **SIEM & Querying:** Splunk Enterprise (`SPL`: `stats`, `spath`, `rex`, `eval`)
+- **Endpoint Telemetry:** Windows Security Event Log, Sysmon, PowerShell history
+- **Cloud Telemetry:** AWS CloudTrail, AWS S3 Server Access Logs
+- **Analysis Frameworks:** MITRE ATT&CK behavioral mapping, Sentinel KQL & Splunk SPL detection proposals (clearly marked as untested)
 
-| Folder | Focus |
-|---|---|
-| `01-windows-endpoint-analysis` | Windows logs, Sysmon, endpoint investigation |
-| `02-siem-investigations` | SIEM alerts, searches, queries, and triage |
-| `03-incident-response` | Incident investigation, scoping, timelines, response |
-| `04-detection-engineering` | Detection logic, Sigma, and SIEM rules |
-| `05-threat-hunting` | Hypothesis-driven hunts and IOC analysis |
-| `06-network-forensics` | Network traffic and packet analysis |
-| `07-memory-forensics` | Memory acquisition and analysis |
-| `08-malware-analysis` | Safe malware behavior analysis |
-| `09-final-soc-investigations` | End-to-end SOC investigation scenarios |
+## Documentation Standard
 
-## How Each Lab Is Documented
-
-Completed labs will include, where applicable:
-
-1. Scenario and objective
-2. Environment and tools used
-3. Investigation methodology and commands/queries
-4. Evidence and findings
-5. MITRE ATT&CK mapping
-6. Impact and recommendations
-7. Lessons learned and limitations
+Published investigations follow a consistent 13-section, evidence-first structure:
+1. Executive Summary
+2. Scope and Environment (including explicit dataset separation where applicable)
+3. Methodology
+4. Evidence (with sanitized screenshots)
+5. Query / Artifact Review
+6. Timeline
+7. Observed Evidence vs. Interpretation
+8. MITRE ATT&CK Mapping
+9. SOC Detection Opportunities & Logging Prerequisites
+10. Recommendations for a Real SOC Investigation
+11. Limitations
+12. Conclusion
+13. Evidence Index
 
 ## Evidence & Safety
 
 - No passwords, API keys, access tokens, or personal data.
 - No confidential employer, client, or third-party information.
-- Screenshots and logs will be sanitized before publication.
-- Findings will distinguish observed evidence from assumptions.
+- Screenshots and logs are sanitized before publication (no challenge flags or sensitive identifiers).
+- Findings clearly separate directly observed events from hypotheses and unverified indicators.
+
+## License
+
+This repository is licensed under the [MIT License](LICENSE).
 
 ## About
 
-This repository is maintained as a practical learning and professional development portfolio by a Cybersecurity graduate. It is intended to demonstrate documented hands-on work, not simply list completed courses or certifications.
+Maintained as a practical SOC and blue-team portfolio by **Ammar-Alhabri** (Cybersecurity graduate) to demonstrate documented, reproducible hands-on investigation work.
