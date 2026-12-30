@@ -50,4 +50,4 @@ This repository is licensed under the [MIT License](LICENSE).
 
 ## About
 
-Maintained as a practical SOC and blue-team portfolio by **Ammar-Alharbi** (Cybersecurity graduate) to demonstrate documented, reproducible hands-on investigation work.
+Maintained as a practical SOC and blue-team portfolio by **Ammar Alharbi** (`0x3mmar`, Cybersecurity graduate) to demonstrate documented, reproducible hands-on investigation work.
